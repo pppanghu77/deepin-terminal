@@ -106,9 +106,11 @@ void WindowsManager::onMainwindowClosed(MainWindow *window)
     /***mod begin by ut001121 zhangmeng 20200617 应用程序主动控制退出 修复BUG33541***/
     if (window == m_quakeWindow) {
         Q_ASSERT(true == window->isQuakeMode());
+        qCInfo(mainprocess) << "Quake window closed, current normal window count:" << m_normalWindowList.size();
         m_quakeWindow = nullptr;
     } else if (m_normalWindowList.contains(window)) {
         Q_ASSERT(false == window->isQuakeMode());
+        qCInfo(mainprocess) << "Normal window closed, current normal window count:" << m_normalWindowList.size() - 1;
         m_normalWindowList.removeOne(window);
     } else {
         //Q_ASSERT(false);
@@ -118,8 +120,18 @@ void WindowsManager::onMainwindowClosed(MainWindow *window)
     window->deleteLater();
 
     // 程序退出判断 add by ut001121
-    if (0 == m_normalWindowList.size() && nullptr == m_quakeWindow)
+    if (0 == m_normalWindowList.size() && nullptr == m_quakeWindow) {
+        qCInfo(mainprocess) << "All windows closed, application will quit, process id:" << QCoreApplication::applicationPid();
         qApp->quit();
+    } else {
+        qCInfo(mainprocess) << "Application not quit because, process id:" << QCoreApplication::applicationPid();
+        if (m_normalWindowList.size() > 0) {
+            qCInfo(mainprocess) << "- There are still" << m_normalWindowList.size() << "normal windows open";
+        }
+        if (m_quakeWindow != nullptr) {
+            qCInfo(mainprocess) << "- Quake window is still open";
+        }
+    }
     /***mod end by ut001121***/
 }
 

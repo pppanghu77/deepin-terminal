@@ -138,10 +138,11 @@ void DBusManager::callTerminalEntry(QStringList args)
     msg << args;
 
     QDBusMessage response = QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
-    if (response.type() == QDBusMessage::ReplyMessage)
+    if (response.type() == QDBusMessage::ReplyMessage) {
         qCInfo(mainprocess)  << "Calling the 'callTerminalEntry' interface successded!";
-    else
+    } else if (response.type() == QDBusMessage::ErrorMessage) {
         qCWarning(mainprocess) << "Failed to call the 'callTerminalEntry' interface'. msg: " << response.errorMessage();
+    }
 }
 
 void DBusManager::entry(QStringList args)
